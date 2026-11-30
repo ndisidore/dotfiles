@@ -1,9 +1,10 @@
 [tools]
 # Language Runtimes (pinned for stability)
-go = "1.26.2"
+go = "1.27.4"
 node = "lts"
 bun = "latest"
-python = "3.14.4"
+python = "3.15.2"
+opentofu = "latest"
 
 # Shell & Terminal
 {{- if not .is_arch }}
@@ -11,6 +12,7 @@ starship = "latest"
 zellij = "latest"
 {{- end }}
 zoxide = "latest"
+herdr = "latest"
 
 {{- if not .is_arch }}
 
@@ -45,6 +47,7 @@ glow = "latest"
 
 # Git & VCS
 gh = "latest"
+glab = "latest"
 jj = "latest"
 
 # Databases
@@ -71,6 +74,7 @@ uv = "latest"
 
 # Secrets Management
 doppler = "latest"
+vault = "latest"
 
 # Recording & Media
 "aqua:asciinema/asciinema" = "latest"
@@ -85,6 +89,21 @@ chezmoi = "latest"
 
 # NPM Global Packages
 "npm:@anthropic-ai/claude-code" = "latest"
+"npm:@openai/codex" = "latest"
+# chromium-bidi 157.x is published without provenance (crbug.com/575161903); pinned by puppeteer-core 25.13+.
+"npm:@oh-my-pi/pi-coding-agent" = { version = "latest", trust_policy_excludes = ["chromium-bidi@157.0.8090-0"] }
+btop = "latest"
+gcloud = "latest"
+# GitHub repo jahala/tilth is gone (404); npm installer also downloads from it. crates.io still publishes.
+"cargo:tilth" = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+rust = "latest"
+marksman = "latest"
+pnpm = "12.23.0"
+trivy = "latest"
+"npm:@openai/codex-security" = "latest"
+"npm:cf" = "latest"
+"pipx:keepercommander" = "latest"
 
 [settings]
 experimental = true

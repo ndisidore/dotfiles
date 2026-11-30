@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install mise
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
 
       - name: Install linters via mise
         run: |
@@ -124,7 +124,7 @@ jobs:
           apt-get install -y --no-install-recommends curl ca-certificates
 
       - name: Install mise
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
 
       - name: Install Fish
         run: mise use -g aqua:fish-shell/fish-shell@latest
@@ -144,7 +144,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install mise
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
 
       - name: Install chezmoi
         run: mise use -g chezmoi@latest

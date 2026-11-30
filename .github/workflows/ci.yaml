@@ -27,6 +27,24 @@ jobs:
           mise use -g shellcheck@latest
           mise use -g shfmt@latest
           mise use -g taplo@latest
+          mise use -g chezmoi@latest
+
+      - name: Render shell templates
+        run: |
+          # Render each .sh.tmpl for every is_arch x machine_type combination so
+          # shellcheck and shfmt see real shell instead of template directives.
+          shopt -s globstar nullglob
+          out="$RUNNER_TEMP/rendered"
+          mkdir -p "$out"
+          for f in **/*.sh.tmpl; do
+            for arch in false true; do
+              for mt in personal work; do
+                data="{\"name\":\"Test User\",\"email\":\"test@example.com\",\"machine_type\":\"$mt\",\"is_arch\":$arch}"
+                chezmoi --source "$PWD" execute-template --override-data "$data" \
+                  < "$f" > "$out/${f//\//_}.arch-$arch.$mt.sh"
+              done
+            done
+          done
 
       - name: Shellcheck (bash scripts)
         run: |
@@ -47,17 +65,10 @@ jobs:
             shellcheck -s bash "$f" || failed=1
           done
 
-          # Check .sh.tmpl files (replace template syntax with placeholders)
-          for f in **/*.sh.tmpl; do
-            [[ -f "$f" ]] || continue
+          # Check rendered .sh.tmpl files
+          for f in "$RUNNER_TEMP"/rendered/*.sh; do
             echo "Checking $f"
-            # Replace template syntax with valid bash placeholders
-            sed -e 's/{{ include "[^"]*" | sha256sum }}/HASH_PLACEHOLDER/' \
-                -e 's/{{ \.machine_type }}/personal/' \
-                -e 's/{{ if eq \.machine_type "work" -}}/# if work machine/' \
-                -e 's/{{ else -}}/# else/' \
-                -e 's/{{ end -}}/# end if/' \
-                "$f" | shellcheck -s bash - || failed=1
+            shellcheck -s bash "$f" || failed=1
           done
 
           exit $failed
@@ -81,16 +92,10 @@ jobs:
             shfmt -d -i 4 -ci "$f" || failed=1
           done
 
-          # Check .sh.tmpl files (replace template syntax with placeholders)
-          for f in **/*.sh.tmpl; do
-            [[ -f "$f" ]] || continue
+          # Check rendered .sh.tmpl files
+          for f in "$RUNNER_TEMP"/rendered/*.sh; do
             echo "Checking $f"
-            sed -e 's/{{ include "[^"]*" | sha256sum }}/HASH_PLACEHOLDER/' \
-                -e 's/{{ \.machine_type }}/personal/' \
-                -e 's/{{ if eq \.machine_type "work" -}}/# if work machine/' \
-                -e 's/{{ else -}}/# else/' \
-                -e 's/{{ end -}}/# end if/' \
-                "$f" | shfmt -d -i 4 -ci || failed=1
+            shfmt -d -i 4 -ci "$f" || failed=1
           done
 
           exit $failed
@@ -104,7 +109,9 @@ jobs:
 
   fish-syntax:
     name: Fish Syntax
-    runs-on: ubuntu-latest
+    # ppa:fish-shell/release-3 has no builds for 26.04 (resolute); stay on
+    # 24.04 to keep checking against fish 3.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -149,6 +156,7 @@ jobs:
             name = "Test User"
             email = "test@example.com"
             machine_type = "personal"
+            is_arch = false
           EOF
 
       - name: Verify templates render
@@ -158,6 +166,7 @@ jobs:
           find . -name "*.tmpl" -type f ! -name ".chezmoi.toml.tmpl" | while read -r f; do
             echo "Testing template: $f"
             chezmoi execute-template < "$f" > /dev/null
+            chezmoi execute-template --override-data '{"is_arch":true}' < "$f" > /dev/null
           done
 
       - name: Check managed files

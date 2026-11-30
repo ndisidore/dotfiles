@@ -109,18 +109,25 @@ jobs:
 
   fish-syntax:
     name: Fish Syntax
-    # ppa:fish-shell/release-3 has no builds for 26.04 (resolute); stay on
-    # 24.04 to keep checking against fish 3.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    # Same base image as dev/Dockerfile.
+    container:
+      image: debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install Fish
+      # trixie-slim ships neither; mise-action needs curl to fetch mise.
+      - name: Install curl and CA certificates
         run: |
-          sudo apt-add-repository -y ppa:fish-shell/release-3
-          sudo apt-get update
-          sudo apt-get install -y fish
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates
+
+      - name: Install mise
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+
+      - name: Install Fish
+        run: mise use -g aqua:fish-shell/fish-shell@latest
 
       - name: Check Fish syntax
         run: |
